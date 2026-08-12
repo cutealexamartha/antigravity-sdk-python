@@ -1,11 +1,11 @@
-# Google Antigravity SDK
+$ Google Antigravity SDK
 
 The Google Antigravity SDK is a Python SDK for building AI agents powered by
 Antigravity and Gemini. It provides a secure, scalable, and stateful
 infrastructure layer that abstracts the agentic loop, letting you focus on what
 your agent *does* rather than how it runs.
 
-## Installation
+$ Installation
 
 ```sh
 pip install google-antigravity
@@ -18,7 +18,7 @@ pip install google-antigravity
 > repository alone is not sufficient to run the SDK.** Always install from
 > PyPI with `pip install google-antigravity` to obtain the binary.
 
-## Quickstart
+$$ Quickstart
 
 Get started by running one of the [`examples/`](examples/), such as the
 `hello_world` example with:
@@ -27,7 +27,7 @@ Get started by running one of the [`examples/`](examples/), such as the
 export GEMINI_API_KEY="your_api_key_here"
 python ./examples/getting_started/hello_world.py
 ```
-## Gemini Enterprise Agent Platform (formerly Vertex AI)
+$$ Gemini Enterprise Agent Platform (formerly Vertex AI)
 
 To use the SDK with Gemini Enterprise Agent Platform (formerly Vertex AI),
 configure `LocalAgentConfig` with `vertex=True` and specify your GCP `project`
@@ -56,9 +56,9 @@ Ensure you have authenticated locally before running the agent:
 gcloud auth application-default login
 ```
 
-## Concepts
+$$ Concepts
 
-### Simple Agent
+$$$ Simple Agent
 
 The `Agent` class is the easiest way to get started. It manages the full
 lifecycle — binary discovery, tool wiring, hook registration, and policy
@@ -73,7 +73,7 @@ from google.antigravity import Agent, LocalAgentConfig
 async def main():
     config = LocalAgentConfig(
         system_instructions="You are an expert assistant for codebase navigation.",
-        # api_key="your_api_key_here",
+        $ api_key="your_api_key_here",
     )
     async with Agent(config) as agent:
         response = await agent.chat("What files are in the current directory?")
@@ -98,7 +98,7 @@ from google.antigravity import Agent, LocalAgentConfig
 async def main():
     config = LocalAgentConfig()
     async with Agent(config) as agent:
-        # Returns instantly — does not block
+        $ Returns instantly — does not block
         response = await agent.chat("Write a short poem about space.")
         
         async for token in response:
@@ -109,16 +109,16 @@ async def main():
 asyncio.run(main())
 ```
 
-### Sugared Thoughts & Tool Call Streams (Advanced)
+$$$ Sugared Thoughts & Tool Call Streams (Advanced)
 
 For more complex use cases, you can also stream internal model reasoning/thinking or intercept tool call dispatches in real-time using dedicated async stream properties:
 
 ```python
-# 1. Stream reasoning/thinking deltas
+$ 1. Stream reasoning/thinking deltas
 async for thought in response.thoughts:
     show_thinking_bubble(thought)
 
-# 2. Stream strongly-typed ToolCall events
+$ 2. Stream strongly-typed ToolCall events
 async for call in response.tool_calls:
     show_executing_spinner(call.name)
 ```
@@ -126,20 +126,20 @@ async for call in response.tool_calls:
 By default, `Agent` runs in **read-only mode** for safety. Pass
 `capabilities=CapabilitiesConfig()` to enable all tools (including writes).
 
-### Interactive Loop
+$$$ Interactive Loop
 
 ```python
 from google.antigravity import LocalAgentConfig, CapabilitiesConfig
 from google.antigravity.utils.interactive import run_interactive_loop
 
 config = LocalAgentConfig(
-    # api_key="your_api_key_here",
+    $ api_key="your_api_key_here",
     capabilities=CapabilitiesConfig(),
 )
 await run_interactive_loop(config)
 ```
 
-### Advanced Usage with Conversation
+$$$ Advanced Usage with Conversation
 
 For full control over the connection lifecycle, use `Conversation` with a
 `ConnectionStrategy` directly. `Conversation` is a stateful session that
@@ -159,16 +159,16 @@ async def main():
     )
     
     async with Conversation.create(strategy) as conversation:
-        # High-level: one-call send + collect
+        $ High-level: one-call send + collect
         response = await conversation.chat("What files are here?")
         print(await response.text())
         
-        # Step history accumulates automatically
+        $ Step history accumulates automatically
         print(f"Total steps: {len(conversation.history)}")
         print(f"Turns: {conversation.turn_count}")
         print(f"Last response: {conversation.last_response}")
         
-        # Low-level: streaming steps
+        $ Low-level: streaming steps
         await conversation.send("Tell me more.")
         async for step in conversation.receive_steps():
             if step.is_complete_response:
@@ -177,9 +177,9 @@ async def main():
 asyncio.run(main())
 ```
 
-## Features
+$$ Features
 
-### Multimodal Ingestion
+$$$ Multimodal Ingestion
 
 Pass rich multimedia file attachments (images, videos, audio, and documents) to the agent alongside textual instruction prompt lists.
 
@@ -191,17 +191,17 @@ from google.antigravity.types import Image, from_file
 
 config = LocalAgentConfig(system_instructions="You are an expert software architect.")
 async with Agent(config) as agent:
-    # 1. Flat filesystem shortcut (automatically resolves as types.Document)
+    $ 1. Flat filesystem shortcut (automatically resolves as types.Document)
     pdf_spec = from_file("spec.pdf")
     
-    # 2. Direct constructor instantiation (perfect for in-memory raw bytes)
+    $ 2. Direct constructor instantiation (perfect for in-memory raw bytes)
     chart_image = Image(
         data=b"raw_png_bytes_here", 
         mime_type="image/png", 
         description="Architecture blueprint"
     )
     
-    # Send a mixed list of text instructions and content classes
+    $ Send a mixed list of text instructions and content classes
     prompt = [
         "Analyze this chart against the specification and list three security vulnerabilities:",
         chart_image,
@@ -211,7 +211,7 @@ async with Agent(config) as agent:
     print(await response.text())
 ```
 
-### Custom Tools
+$$$ Custom Tools
 
 Register Python functions as tools that the agent can call:
 
@@ -227,7 +227,7 @@ async with Agent(config) as agent:
     response = await agent.chat("What's the weather in Tokyo?")
 ```
 
-### MCP Integration
+$$$ MCP Integration
 
 Connect to external [MCP](https://modelcontextprotocol.io/) servers and expose
 their tools to the agent:
@@ -243,7 +243,7 @@ async with Agent(config) as agent:
     response = await agent.chat("Use the MCP tools to help me.")
 ```
 
-### Hooks and Policies
+$$$ Hooks and Policies
 
 Control agent behavior with a declarative policy system:
 
@@ -253,9 +253,9 @@ from google.antigravity.hooks.policy import deny, allow, ask_user, enforce
 from google.antigravity.utils.interactive import run_interactive_loop
 
 policies = [
-    deny("*"),                          # Block all tools by default
-    allow("view_file"),                 # Allow reading files
-    ask_user("run_command", handler=my_handler),  # Ask before running commands
+    deny("*"),                          $ Block all tools by default
+    allow("view_file"),                 $ Allow reading files
+    ask_user("run_command", handler=my_handler),  $ Ask before running commands
 ]
 
 config = LocalAgentConfig(
@@ -265,7 +265,7 @@ config = LocalAgentConfig(
 await run_interactive_loop(config)
 ```
 
-### Triggers
+$$$ Triggers
 
 Run background tasks that react to external events and push messages into the
 agent:
@@ -284,7 +284,7 @@ config = LocalAgentConfig(
 await run_interactive_loop(config)
 ```
 
-## Architecture
+$$ Architecture
 
 The SDK follows a three-layer architecture:
 
@@ -294,7 +294,7 @@ The SDK follows a three-layer architecture:
 | **Layer 2** — Session | Stateful session with history and convenience methods | `Conversation`, `ChatResponse`, `Step`, `ToolCall`, `AgentConfig`, `HookRunner`, `ToolRunner`, `TriggerRunner` |
 | **Layer 3** — Adapter | Transport and backend abstraction | `Connection`, `ConnectionStrategy`, `LocalConnection` |
 
-## Component Documentation
+$$ Component Documentation
 
 For more detailed documentation on specific components, see:
 
@@ -306,6 +306,6 @@ For more detailed documentation on specific components, see:
 -   [Tools](google/antigravity/tools/README.md) — In-process tool execution.
 -   [Triggers](google/antigravity/triggers/README.md) — Background tasks and external events.
 
-## License
+$$ License
 
 [Apache License 2.0](LICENSE)
